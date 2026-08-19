@@ -4,12 +4,55 @@ const fs = require('fs')
 
 let mainWindow
 
+const gotTheLock = app.requestSingleInstanceLock()
+if (!gotTheLock) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore()
+      mainWindow.show()
+      mainWindow.focus()
+    }
+  })
+
+  app.whenReady().then(() => {
+    migrateOldData()
+    createWindow()
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
+  })
+
+  app.on('window-all-closed', () => {
+    app.quit()
+  })
+}
+
 function getDataFile() {
   return path.join(app.getPath('userData'), 'agenda-data.json')
 }
 
+function getOldDataFile() {
+  return path.join(app.getPath('userData'), '..', 'ajanda', 'agenda-data.json')
+}
+
 function getDefaultSettings() {
   return { sound: 'chime' }
+}
+
+function migrateOldData() {
+  const oldFile = getOldDataFile()
+  const newFile = getDataFile()
+  if (!fs.existsSync(newFile) && fs.existsSync(oldFile)) {
+    try {
+      fs.copyFileSync(oldFile, newFile)
+      console.log('Eski veriler yeni konuma taşındı:', oldFile)
+    } catch (err) {
+      console.error('Veri taşıma hatası:', err.message)
+    }
+  }
 }
 
 function readData() {
@@ -23,7 +66,9 @@ function readData() {
 }
 
 function writeData(data) {
-  fs.writeFileSync(getDataFile(), JSON.stringify(data, null, 2), 'utf-8')
+  const file = getDataFile()
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf-8')
 }
 
 function createWindow() {
@@ -43,19 +88,11 @@ function createWindow() {
   })
 
   mainWindow.loadFile('index.html')
-}
 
-app.whenReady().then(() => {
-  createWindow()
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  mainWindow.on('closed', () => {
+    mainWindow = null
   })
-})
-
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
-})
+}
 
 ipcMain.handle('load-data', () => readData())
 ipcMain.handle('save-data', (_event, data) => {

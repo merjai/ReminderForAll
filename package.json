@@ -4,7 +4,7 @@
   "description": "ReminderForAll - Renkli ve şık bir masaüstü ajanda uygulaması",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "node start.js"
   },
   "devDependencies": {
     "electron": "^33.0.0"
