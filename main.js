@@ -47,7 +47,7 @@ if (!gotTheLock) {
     createTray()
     setupAutoUpdater()
     if (app.isPackaged) {
-      autoUpdater.checkForUpdatesAndNotify().catch(() => {})
+      autoUpdater.checkForUpdates().catch(() => {})
     }
 
     app.on('activate', () => {
@@ -93,7 +93,7 @@ function createTray() {
         label: '🔔 Sesi Değiştir',
         click: () => {
           showMainWindow()
-          if (mainWindow) mainWindow.webContents.send('open-settings')
+          if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('open-settings')
         }
       },
       { type: 'separator' },
@@ -153,24 +153,32 @@ ipcMain.handle('quick-add', (_event, event) => {
   const title = String(event.title || '').trim()
   const date = String(event.date || '')
   if (!title || !date) return { ok: false }
+  if (isNaN(new Date(date).getTime())) return { ok: false }
 
-  const data = validateData(readData(getDataFile()))
-  data.events.push({
-    id: Date.now().toString(),
-    title,
-    date,
-    note: String(event.note || '').trim(),
-    color: event.color || COLORS[0],
-    completed: false,
-    notified: false,
-    createdAt: new Date().toISOString()
-  })
-  writeData(getDataFile(), data)
+  const color = COLORS.includes(event.color) ? event.color : COLORS[0]
 
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('data-changed')
+  try {
+    const data = validateData(readData(getDataFile()))
+    data.events.push({
+      id: Date.now().toString(),
+      title,
+      date,
+      note: String(event.note || '').trim(),
+      color,
+      completed: false,
+      notified: false,
+      createdAt: new Date().toISOString()
+    })
+    writeData(getDataFile(), data)
+
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('data-changed')
+    }
+    return { ok: true, id: data.events[data.events.length - 1].id }
+  } catch (err) {
+    console.error('Hızlı ekleme kaydedilemedi:', err)
+    return { ok: false }
   }
-  return { ok: true, id: data.events[data.events.length - 1].id }
 })
 
 function setupAutoUpdater() {

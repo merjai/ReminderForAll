@@ -34,9 +34,14 @@ $('qa-save').addEventListener('click', async () => {
   const note = $('qa-note').value.trim()
   if (!title) { showError('Etkinlik adı gerekli'); return }
   if (!date) { showError('Tarih seçmelisin'); return }
-  const result = await window.ajandaAPI.quickAdd({ title, date, note, color: selectedColor })
-  if (result && result.ok) window.close()
-  else showError('Kaydedilemedi, tekrar dene')
+  try {
+    const result = await window.ajandaAPI.quickAdd({ title, date, note, color: selectedColor })
+    if (result && result.ok) window.close()
+    else showError('Kaydedilemedi, tekrar dene')
+  } catch (err) {
+    console.error('Hızlı ekleme hatası:', err)
+    showError('Kaydedilemedi, tekrar dene')
+  }
 })
 
 document.addEventListener('keydown', (e) => {
