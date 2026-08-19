@@ -1,9 +1,36 @@
 const { app, BrowserWindow, ipcMain, Tray, Menu } = require('electron')
 const path = require('path')
 const { readData, writeData, validateData, migrate } = require('./src/storage')
+const { COLORS } = require('./src/constants')
 
 let mainWindow
+let quickAddWindow = null
 let tray = null
+
+function openQuickAdd() {
+  if (quickAddWindow) {
+    quickAddWindow.focus()
+    return
+  }
+  quickAddWindow = new BrowserWindow({
+    width: 420,
+    height: 520,
+    frame: false,
+    alwaysOnTop: true,
+    resizable: false,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  })
+  quickAddWindow.loadFile('quick-add.html')
+  quickAddWindow.once('ready-to-show', () => quickAddWindow.show())
+  quickAddWindow.on('closed', () => {
+    quickAddWindow = null
+  })
+}
 
 const gotTheLock = app.requestSingleInstanceLock()
 if (!gotTheLock) {
@@ -116,4 +143,27 @@ ipcMain.handle('load-data', () => readData(getDataFile()))
 ipcMain.handle('save-data', (_event, data) => {
   writeData(getDataFile(), validateData(data))
   return true
+})
+ipcMain.handle('quick-add', (_event, event) => {
+  const title = String(event.title || '').trim()
+  const date = String(event.date || '')
+  if (!title || !date) return { ok: false }
+
+  const data = validateData(readData(getDataFile()))
+  data.events.push({
+    id: Date.now().toString(),
+    title,
+    date,
+    note: String(event.note || '').trim(),
+    color: event.color || COLORS[0],
+    completed: false,
+    notified: false,
+    createdAt: new Date().toISOString()
+  })
+  writeData(getDataFile(), data)
+
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('data-changed')
+  }
+  return { ok: true, id: data.events[data.events.length - 1].id }
 })
