@@ -11,12 +11,23 @@ Renkli ve şık bir masaüstü ajanda/hatırlatıcı uygulaması. Tarih ve saat 
 - 🔔 Zamanı gelen etkinlik için 6 gerçekçi enstrüman sesi (müzik kutusu, kilise çanı, ukulele, marimba, vibrafon, celesta)
 - 🔍 Tümü / Yaklaşan / Tamamlanan filtreleri
 - 💾 Otomatik veri kaydı (JSON)
+- 🗂️ Sistem tepsisi: kapatınca tepsiye küçülür, menüden hızlı erişim
+- ⚡ Hızlı etkinlik ekleme penceresi (tepsi menüsünden)
+- 📦 Kurulabilir NSIS kurulumcu (`npm run dist`)
+- 🔄 Otomatik güncelleme (GitHub Releases, `npm run publish`)
 
 ## Kurulum ve Çalıştırma
 
 ```bash
 npm install
 npm start
+```
+
+## Derleme ve Yayınlama
+
+```bash
+npm run dist     # NSIS kurulumcu üretir (dist/)
+npm run publish  # GitHub Release'e yükler (GH_TOKEN gerekli)
 ```
 
 ## Teknolojiler
@@ -33,4 +44,4 @@ node sounds/generate-sounds.js
 
 ## Sürüm
 
-v1.0.0
+v1.1.0
