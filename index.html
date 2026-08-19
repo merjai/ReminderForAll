@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReminderForAll</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">📅</div>
+        <div class="brand-text">
+          <h1>ReminderForAll</h1>
+          <span>Zamanını planla</span>
+        </div>
+      </div>
+
+      <button class="btn-add" id="btn-add">
+        <span class="btn-add-icon">+</span> Yeni Etkinlik
+      </button>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-filter="all">Tümü</button>
+        <button class="nav-btn" data-filter="upcoming">Yaklaşan</button>
+        <button class="nav-btn" data-filter="completed">Tamamlanan</button>
+      </nav>
+
+      <button class="btn-settings" id="btn-settings">
+        <span>🔔</span> Bildirim Sesleri
+      </button>
+
+      <div class="sidebar-stats">
+        <div class="stat">
+          <span class="stat-number" id="stat-total">0</span>
+          <span class="stat-label">Etkinlik</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number" id="stat-upcoming">0</span>
+          <span class="stat-label">Yaklaşan</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number" id="stat-done">0</span>
+          <span class="stat-label">Tamamlanan</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div class="header-left">
+          <h2 id="current-date"></h2>
+          <p id="header-greeting"></p>
+        </div>
+        <div class="header-right">
+          <div class="countdown-ticker" id="countdown-ticker"></div>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="cards" id="cards"></div>
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">🗓️</div>
+          <h3>Henüz etkinlik yok</h3>
+          <p>"Yeni Etkinlik" butonuna tıklayarak ilk etkinliğini ekle.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Yeni Etkinlik</h3>
+        <button class="modal-close" id="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-id" />
+        <div class="field">
+          <label>Etkinlik Adı</label>
+          <input type="text" id="event-title" placeholder="Örn. Doğum günü, sınav..." />
+        </div>
+        <div class="field">
+          <label>Tarih ve Saat</label>
+          <input type="datetime-local" id="event-date" />
+        </div>
+        <div class="field">
+          <label>Renk</label>
+          <div class="color-picker" id="color-picker">
+            <button class="color-swatch" data-color="#ff6b6b"></button>
+            <button class="color-swatch" data-color="#ffa502"></button>
+            <button class="color-swatch" data-color="#ffd93d"></button>
+            <button class="color-swatch" data-color="#2ed573"></button>
+            <button class="color-swatch" data-color="#1e90ff"></button>
+            <button class="color-swatch" data-color="#a55eea"></button>
+            <button class="color-swatch" data-color="#ff7feb"></button>
+            <button class="color-swatch" data-color="#778ca3"></button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Not</label>
+          <textarea id="event-note" rows="4" placeholder="Bu etkinlik hakkında detaylı notlar yaz..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" id="modal-cancel">İptal</button>
+        <button class="btn-save" id="modal-save">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="settings-overlay">
+    <div class="modal settings-modal">
+      <div class="modal-header">
+        <h3>🔔 Bildirim Sesi Seç</h3>
+        <button class="modal-close" id="settings-close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="settings-hint">Etkinlik zamanı geldiğinde çalacak sesi seç. Önizlemek için ▶ butonuna bas.</p>
+        <div class="sound-list" id="sound-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" id="settings-cancel">Kapat</button>
+        <button class="btn-save" id="settings-save">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirm-overlay">
+    <div class="modal confirm-modal">
+      <div class="modal-header">
+        <h3>Emin misin?</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" id="confirm-cancel">Vazgeç</button>
+        <button class="btn-save btn-danger" id="confirm-ok">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

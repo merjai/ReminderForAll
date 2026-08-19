@@ -1,0 +1,12 @@
+{
+  "name": "reminderforall",
+  "version": "1.0.0",
+  "description": "ReminderForAll - Renkli ve şık bir masaüstü ajanda uygulaması",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}
