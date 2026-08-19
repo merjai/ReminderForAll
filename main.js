@@ -1,6 +1,6 @@
 const { app, BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
-const fs = require('fs')
+const { readData, writeData, validateData, migrate } = require('./src/storage')
 
 let mainWindow
 
@@ -38,37 +38,8 @@ function getOldDataFile() {
   return path.join(app.getPath('userData'), '..', 'ajanda', 'agenda-data.json')
 }
 
-function getDefaultSettings() {
-  return { sound: 'chime' }
-}
-
 function migrateOldData() {
-  const oldFile = getOldDataFile()
-  const newFile = getDataFile()
-  if (!fs.existsSync(newFile) && fs.existsSync(oldFile)) {
-    try {
-      fs.copyFileSync(oldFile, newFile)
-      console.log('Eski veriler yeni konuma taşındı:', oldFile)
-    } catch (err) {
-      console.error('Veri taşıma hatası:', err.message)
-    }
-  }
-}
-
-function readData() {
-  try {
-    const raw = JSON.parse(fs.readFileSync(getDataFile(), 'utf-8'))
-    if (Array.isArray(raw)) return { events: raw, settings: getDefaultSettings() }
-    return { events: raw.events || [], settings: { ...getDefaultSettings(), ...(raw.settings || {}) } }
-  } catch {
-    return { events: [], settings: getDefaultSettings() }
-  }
-}
-
-function writeData(data) {
-  const file = getDataFile()
-  fs.mkdirSync(path.dirname(file), { recursive: true })
-  fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf-8')
+  migrate(getOldDataFile(), getDataFile())
 }
 
 function createWindow() {
@@ -94,8 +65,8 @@ function createWindow() {
   })
 }
 
-ipcMain.handle('load-data', () => readData())
+ipcMain.handle('load-data', () => readData(getDataFile()))
 ipcMain.handle('save-data', (_event, data) => {
-  writeData(data)
+  writeData(getDataFile(), validateData(data))
   return true
 })
