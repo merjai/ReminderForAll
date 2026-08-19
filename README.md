@@ -1,5 +1,13 @@
 # ReminderForAll
 
+## 📥 İndir ve Kur
+
+**Windows için kurulum dosyasını buradan indir:**
+
+[⬇️ ReminderForAll Setup 1.1.0.exe](https://github.com/merjai/ReminderForAll/releases/download/v1.0.1/ReminderForAll.Setup.1.1.0.exe)
+
+> İndirirken "güvenilmeyen dosya" uyarısı çıkarsa: **Daha fazla bilgi → Yine de çalıştır** de, kurulum başlasın.
+
 Renkli ve şık bir masaüstü ajanda/hatırlatıcı uygulaması. Tarih ve saat girdiğin etkinlikler için kaç gün/saat kaldığını gösterir, etkinliklere detaylı notlar ekleyebilir ve zamanı geldiğinde seçtiğin neşeli seslerle seni uyarır.
 
 ## Özellikler
