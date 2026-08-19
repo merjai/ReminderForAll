@@ -321,6 +321,16 @@ document.addEventListener('DOMContentLoaded', () => {
     render()
     setInterval(render, 60000)
     setInterval(checkDueEvents, 3000)
+
+    window.ajandaAPI.onDataChanged(() => {
+      window.ajandaAPI.loadData().then((data) => {
+        events = (data && data.events) || []
+        settings = (data && data.settings) || { sound: 'chime' }
+        render()
+      })
+    })
+
+    window.ajandaAPI.onOpenSettings(() => openSettings())
   })
 })
 
