@@ -6,9 +6,11 @@ let settings = { sound: 'chime' }
 let selectedSound = 'chime'
 let audioEl = null
 
+const { getTimeLeft, formatDate, getStatus } = window.Countdown
+
 const $ = (id) => document.getElementById(id)
 
-const colors = ['#ff6b6b', '#ffa502', '#ffd93d', '#2ed573', '#1e90ff', '#a55eea', '#ff7feb', '#778ca3']
+const colors = window.Constants.COLORS
 
 const SOUNDS = [
   { id: 'chime', name: 'Çan Zili', desc: 'Yumuşak ve zarif çan sesi', file: 'sounds/chime.wav' },
@@ -26,42 +28,6 @@ function playSound(soundId) {
   audioEl = new Audio(s.file)
   audioEl.volume = 0.9
   audioEl.play().catch(() => {})
-}
-
-function formatDate(iso) {
-  const d = new Date(iso)
-  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-}
-
-function getTimeLeft(dateStr) {
-  const target = new Date(dateStr)
-  const now = new Date()
-  const diff = target - now
-
-  if (diff < 0) return { status: 'past', text: 'Geçti', days: 0, hours: 0 }
-
-  const totalMinutes = Math.floor(diff / 60000)
-  const days = Math.floor(totalMinutes / 1440)
-  const hours = Math.floor((totalMinutes % 1440) / 60)
-  const minutes = totalMinutes % 60
-
-  let text = ''
-  if (days > 0) {
-    text = `${days} gün ${hours} saat kaldı`
-  } else if (hours > 0) {
-    text = `${hours} saat ${minutes} dakika kaldı`
-  } else {
-    text = `${minutes} dakika kaldı`
-  }
-
-  const status = days <= 3 ? 'soon' : 'future'
-  return { status, text, days, hours }
-}
-
-function getStatus(e) {
-  if (e.completed) return 'done'
-  const target = new Date(e.date)
-  return target < new Date() ? 'past' : 'future'
 }
 
 function render() {
