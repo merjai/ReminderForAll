@@ -88,6 +88,9 @@ test/
 - `main.js`'te `Tray` oluşturulur; `build/tray-icon.png` kullanılır.
 - Menü: **Aç** (pencereyi göster/odakla), **Hızlı Ekle** (popup'ı aç), **Sesi Değiştir**
   (ana pencereyi aç + ses ayarlarını göster), **Çık** (gerçek çıkış).
+- "Sesi Değiştir" mekanizması: main, `mainWindow.webContents.send('open-settings')`
+  gönderir; renderer bu sinyali dinleyip ses ayarları modalını açar (preload'a
+  `onOpenSettings` aboneliği eklenir).
 - Davranış değişikliği: pencere kapatılınca uygulama kapanmaz, tepsiye küçülür.
   Gerçek çıkış yalnızca tray menüsündeki "Çık" ile olur.
 - Tek örnek kilidi korunur; `second-instance` olayı pencereyi gösterir.
@@ -113,6 +116,7 @@ test/
 
 - `ajandaAPI`'ye `quickAdd(event)` eklenir.
 - `onDataChanged(callback)` ile `data-changed` olayına abone olunur (renderer'da yeniden yükleme).
+- `onOpenSettings(callback)` ile `open-settings` olayına abone olunur (ses modalını açar).
 
 ## Bölüm 3 — Paketleme + Otomatik Güncelleme
 
