@@ -759,3 +759,54 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
 }
+
+/* ---------- Quick Add Window ---------- */
+.quick-add-window {
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+}
+
+.quick-add {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.quick-add-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(124, 77, 255, 0.2), rgba(255, 107, 107, 0.12));
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+}
+
+.quick-add-header .modal-close {
+  -webkit-app-region: no-drag;
+}
+
+.quick-add-header h3 {
+  font-size: 16px;
+}
+
+.quick-add-body {
+  flex: 1;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  user-select: text;
+}
+
+.quick-add-body textarea {
+  resize: none;
+  min-height: 60px;
+}
+
+.qa-error {
+  color: var(--accent-2);
+  font-size: 13px;
+  min-height: 18px;
+}

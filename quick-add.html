@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hızlı Ekle</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="quick-add-window">
+  <div class="quick-add">
+    <div class="quick-add-header">
+      <h3>⚡ Hızlı Ekle</h3>
+      <button class="modal-close" id="qa-close">×</button>
+    </div>
+    <div class="quick-add-body">
+      <div class="field">
+        <label>Etkinlik Adı</label>
+        <input type="text" id="qa-title" placeholder="Örn. Toplantı, doğum günü..." />
+      </div>
+      <div class="field">
+        <label>Tarih ve Saat</label>
+        <input type="datetime-local" id="qa-date" />
+      </div>
+      <div class="field">
+        <label>Renk</label>
+        <div class="color-picker" id="qa-colors"></div>
+      </div>
+      <div class="field">
+        <label>Not</label>
+        <textarea id="qa-note" rows="3" placeholder="Opsiyonel..."></textarea>
+      </div>
+      <div class="qa-error" id="qa-error"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="qa-cancel">İptal</button>
+      <button class="btn-save" id="qa-save">Kaydet</button>
+    </div>
+  </div>
+  <script src="src/constants.js"></script>
+  <script src="quick-add-renderer.js"></script>
+</body>
+</html>
