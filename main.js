@@ -1,7 +1,8 @@
-const { app, BrowserWindow, ipcMain, Tray, Menu } = require('electron')
+const { app, BrowserWindow, ipcMain, Tray, Menu, dialog } = require('electron')
 const path = require('path')
 const { readData, writeData, validateData, migrate } = require('./src/storage')
 const { COLORS } = require('./src/constants')
+const { autoUpdater } = require('electron-updater')
 
 let mainWindow
 let quickAddWindow = null
@@ -44,6 +45,10 @@ if (!gotTheLock) {
     migrateOldData()
     createWindow()
     createTray()
+    setupAutoUpdater()
+    if (app.isPackaged) {
+      autoUpdater.checkForUpdatesAndNotify().catch(() => {})
+    }
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -167,3 +172,34 @@ ipcMain.handle('quick-add', (_event, event) => {
   }
   return { ok: true, id: data.events[data.events.length - 1].id }
 })
+
+function setupAutoUpdater() {
+  autoUpdater.on('update-available', () => {
+    dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'ReminderForAll Güncelleme',
+      message: 'Yeni bir sürüm mevcut. İndiriliyor...',
+      buttons: ['Tamam']
+    })
+  })
+
+  autoUpdater.on('update-downloaded', () => {
+    dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'ReminderForAll Güncelleme',
+      message: 'Güncelleme indirildi. Uygulama yeniden başlatılacak.',
+      buttons: ['Şimdi Yeniden Başlat', 'Daha Sonra'],
+      defaultId: 0,
+      cancelId: 1
+    }).then(({ response }) => {
+      if (response === 0) {
+        app.isQuitting = true
+        autoUpdater.quitAndInstall()
+      }
+    })
+  })
+
+  autoUpdater.on('error', () => {
+    // Sessizce başarısız ol — kullanıcı deneyimini bozma
+  })
+}
