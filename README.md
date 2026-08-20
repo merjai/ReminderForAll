@@ -4,7 +4,7 @@
 
 **Windows için kurulum dosyasını buradan indir:**
 
-[⬇️ ReminderForAll Setup 1.1.0.exe](https://github.com/merjai/ReminderForAll/releases/download/v1.0.1/ReminderForAll.Setup.1.1.0.exe)
+[⬇️ ReminderForAll Setup 1.2.0.exe](https://github.com/merjai/ReminderForAll/releases/download/v1.0.1/ReminderForAll.Setup.1.2.0.exe)
 
 > İndirirken "güvenilmeyen dosya" uyarısı çıkarsa: **Daha fazla bilgi → Yine de çalıştır** de, kurulum başlasın.
 
