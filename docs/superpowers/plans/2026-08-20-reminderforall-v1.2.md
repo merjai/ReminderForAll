@@ -163,7 +163,7 @@ module.exports = { readData, writeData, validateData, migrate, getDefaultSetting
 - [ ] **Step 5: Testleri koş, PASS olduğunu gör**
 
 Run: `npm test`
-Expected: 10 test PASS (6 mevcut + 4 yeni)
+Expected: 16 test PASS (10 storage + 6 countdown)
 
 - [ ] **Step 6: Commit**
 
@@ -264,9 +264,7 @@ Expected: yeni 5 test FAIL (`minutes`/`seconds` alanları ve metin kuralları ek
 - [ ] **Step 4: Testleri koş, PASS olduğunu gör**
 
 Run: `npm test`
-Expected: 16 test PASS (11 countdown + 10 storage − 5 countdown mevcut 6 + 5 yeni = 11; toplam 10 + 11 = 21)
-
-Not: mevcut `getTimeLeft shows minutes under an hour` testi `text.includes('dakika')` kontrol eder — yeni "4 dakika 30 saniye kaldı" biçimiyle hâlâ geçer.
+Expected: 21 test PASS (10 storage + 11 countdown)
 
 - [ ] **Step 5: Commit**
 
