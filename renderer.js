@@ -60,6 +60,7 @@ function render() {
     card.className = 'card'
     card.style.setProperty('--card-color', e.color)
     card.style.animationDelay = `${i * 0.05}s`
+    card.dataset.id = e.id
 
     const tl = getTimeLeft(e.date)
     const status = getStatus(e)
@@ -137,6 +138,18 @@ function updateTicker() {
   const tl = getTimeLeft(next.date)
   ticker.textContent = `⏱️ En yakın: ${next.title} — ${tl.text}`
   ticker.classList.add('show')
+}
+
+function updateCountdownBadges() {
+  document.querySelectorAll('.card[data-id]').forEach((cardEl) => {
+    const e = events.find((x) => x.id === cardEl.dataset.id)
+    if (!e || e.completed) return
+    const tl = getTimeLeft(e.date)
+    if (tl.status === 'past') return
+    const badge = cardEl.querySelector('.countdown-badge')
+    badge.className = `countdown-badge ${tl.status}`
+    badge.textContent = `⏳ ${tl.text}`
+  })
 }
 
 function openModal(e) {
@@ -415,7 +428,10 @@ document.addEventListener('DOMContentLoaded', () => {
     events = (data && data.events) || []
     settings = (data && data.settings) || { sound: 'chime' }
     render()
-    setInterval(render, 60000)
+    setInterval(() => {
+      updateTicker()
+      updateCountdownBadges()
+    }, 1000)
     setInterval(checkDueEvents, 3000)
 
     window.ajandaAPI.onDataChanged(() => {
