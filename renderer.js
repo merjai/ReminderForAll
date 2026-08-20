@@ -5,6 +5,7 @@ let editingId = null
 let settings = { sound: 'chime' }
 let selectedSound = 'chime'
 let audioEl = null
+let reminderDraft = []
 
 const { getTimeLeft, formatDate, getStatus } = window.Countdown
 
@@ -138,6 +139,10 @@ function openModal(e) {
   $('event-title').value = e ? e.title : ''
   $('event-date').value = e ? toLocalInputValue(e.date) : ''
   $('event-note').value = e ? e.note : ''
+  reminderDraft = e ? (e.reminders || []).map((r) => ({ id: r.id, minutesBefore: r.minutesBefore })) : []
+  renderReminderChips()
+  $('reminder-section').style.display = 'none'
+  $('reminder-toggle').classList.remove('active')
   selectedColor = e ? e.color : colors[0]
   highlightColors()
   $('modal-overlay').classList.add('show')
@@ -148,6 +153,49 @@ function toLocalInputValue(iso) {
   const d = new Date(iso)
   const pad = (n) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function formatMinutesBefore(m) {
+  if (m >= 10080 && m % 10080 === 0) return `${m / 10080} hafta önce hatırlat`
+  if (m >= 1440 && m % 1440 === 0) return `${m / 1440} gün önce hatırlat`
+  if (m >= 60 && m % 60 === 0) return `${m / 60} saat önce hatırlat`
+  return `${m} dakika önce hatırlat`
+}
+
+function toggleReminderSection() {
+  const sec = $('reminder-section')
+  const on = sec.style.display !== 'block'
+  sec.style.display = on ? 'block' : 'none'
+  $('reminder-toggle').classList.toggle('active', on)
+}
+
+function addReminder(minutesBefore) {
+  const n = Math.round(Number(minutesBefore))
+  if (!n || n <= 0) return
+  reminderDraft.push({ id: Date.now().toString() + Math.random().toString(36).slice(2, 6), minutesBefore: n })
+  renderReminderChips()
+}
+
+function removeReminder(id) {
+  reminderDraft = reminderDraft.filter((r) => r.id !== id)
+  renderReminderChips()
+}
+
+function renderReminderChips() {
+  const chips = $('reminder-chips')
+  chips.innerHTML = ''
+  reminderDraft.forEach((r) => {
+    const chip = document.createElement('span')
+    chip.className = 'reminder-chip'
+    chip.textContent = formatMinutesBefore(r.minutesBefore)
+    const x = document.createElement('button')
+    x.className = 'reminder-chip-x'
+    x.type = 'button'
+    x.textContent = '×'
+    x.addEventListener('click', () => removeReminder(r.id))
+    chip.appendChild(x)
+    chips.appendChild(chip)
+  })
 }
 
 function closeModal() {
@@ -294,6 +342,18 @@ document.addEventListener('DOMContentLoaded', () => {
   $('modal-cancel').addEventListener('click', closeModal)
   $('modal-save').addEventListener('click', saveEvent)
 
+  $('reminder-toggle').addEventListener('click', toggleReminderSection)
+  document.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => addReminder(Number(btn.dataset.minutes)))
+  })
+  $('reminder-add-custom').addEventListener('click', () => {
+    const num = Number($('reminder-custom-num').value)
+    const unit = Number($('reminder-custom-unit').value)
+    if (!num || num <= 0) { showToast('Süre girmelisin'); return }
+    addReminder(num * unit)
+    $('reminder-custom-num').value = ''
+  })
+
   $('btn-settings').addEventListener('click', openSettings)
   $('settings-close').addEventListener('click', closeSettings)
   $('settings-cancel').addEventListener('click', closeSettings)
@@ -356,6 +416,10 @@ function saveEvent() {
       events[idx].note = note
       events[idx].color = selectedColor
       events[idx].notified = false
+      events[idx].reminders = reminderDraft.map((r) => ({
+        ...r,
+        fired: (events[idx].reminders || []).find((p) => p.id === r.id)?.fired || false
+      }))
     }
     showToast('Etkinlik güncellendi')
   } else {
@@ -367,7 +431,8 @@ function saveEvent() {
       color: selectedColor,
       completed: false,
       notified: false,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      reminders: reminderDraft.map((r) => ({ ...r, fired: false }))
     })
     showToast('Etkinlik eklendi 🎉')
   }

@@ -102,6 +102,30 @@
           <label>Not</label>
           <textarea id="event-note" rows="4" placeholder="Bu etkinlik hakkında detaylı notlar yaz..."></textarea>
         </div>
+        <div class="field">
+          <label>🔔 Hatırlatıcılar</label>
+          <button type="button" class="btn-reminder-toggle" id="reminder-toggle">+ Hatırlatıcı eklemek ister misin?</button>
+          <div class="reminder-section" id="reminder-section" style="display:none">
+            <div class="reminder-presets">
+              <button type="button" class="preset-btn" data-minutes="10">10 dk</button>
+              <button type="button" class="preset-btn" data-minutes="60">1 saat</button>
+              <button type="button" class="preset-btn" data-minutes="180">3 saat</button>
+              <button type="button" class="preset-btn" data-minutes="1440">1 gün</button>
+              <button type="button" class="preset-btn" data-minutes="10080">1 hafta</button>
+            </div>
+            <div class="reminder-custom">
+              <input type="number" id="reminder-custom-num" min="1" placeholder="Sayı" />
+              <select id="reminder-custom-unit">
+                <option value="1">dakika</option>
+                <option value="60">saat</option>
+                <option value="1440">gün</option>
+                <option value="10080">hafta</option>
+              </select>
+              <button type="button" class="btn-add-reminder" id="reminder-add-custom">+ Ekle</button>
+            </div>
+            <div class="reminder-chips" id="reminder-chips"></div>
+          </div>
+        </div>
       </div>
       <div class="modal-footer">
         <button class="btn-cancel" id="modal-cancel">İptal</button>

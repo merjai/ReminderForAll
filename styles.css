@@ -858,3 +858,102 @@ body {
   font-size: 14px;
   text-align: center;
 }
+
+.btn-reminder-toggle {
+  width: 100%;
+  padding: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn-reminder-toggle.active {
+  border-style: solid;
+  border-color: #7c4dff;
+  background: rgba(124, 77, 255, 0.15);
+}
+
+.reminder-section {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reminder-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.preset-btn:hover {
+  background: rgba(124, 77, 255, 0.3);
+}
+
+.reminder-custom {
+  display: flex;
+  gap: 6px;
+}
+
+.reminder-custom input,
+.reminder-custom select {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #fff;
+  padding: 8px;
+  font-size: 13px;
+}
+
+.btn-add-reminder {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #7c4dff;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.reminder-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reminder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: rgba(124, 77, 255, 0.25);
+  color: #fff;
+  font-size: 12px;
+}
+
+.reminder-chip-x {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0;
+}
+
+.reminder-chip-x:hover {
+  color: #ff6b6b;
+}
