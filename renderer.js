@@ -6,6 +6,7 @@ let settings = { sound: 'chime' }
 let selectedSound = 'chime'
 let audioEl = null
 let reminderDraft = []
+let selectedReminderSound = 'tik'
 
 const { getTimeLeft, formatDate, getStatus } = window.Countdown
 
@@ -22,8 +23,14 @@ const SOUNDS = [
   { id: 'sparkle', name: 'Pırıltı', desc: 'Parıldayan tiz arpej', file: 'sounds/sparkle.wav' }
 ]
 
+const REMINDER_SOUNDS = [
+  { id: 'tik', name: 'Klasik Tik', desc: 'Tik-tak sesi', file: 'sounds/tik.wav' },
+  { id: 'bip', name: 'Dijital Bip', desc: 'Kısa dijital bip', file: 'sounds/bip.wav' },
+  { id: 'zil', name: 'Zil / Çıngırak', desc: 'Çan çıngırağı', file: 'sounds/zil.wav' }
+]
+
 function playSound(soundId) {
-  const s = SOUNDS.find(x => x.id === soundId)
+  const s = SOUNDS.find((x) => x.id === soundId) || REMINDER_SOUNDS.find((x) => x.id === soundId)
   if (!s) return
   if (audioEl) { audioEl.pause(); audioEl = null }
   audioEl = new Audio(s.file)
@@ -241,6 +248,8 @@ function showToast(msg) {
 function openSettings() {
   selectedSound = settings.sound
   buildSoundList()
+  selectedReminderSound = settings.reminderSound || 'tik'
+  buildReminderSoundList()
   $('settings-overlay').classList.add('show')
 }
 
@@ -274,8 +283,35 @@ function buildSoundList() {
   })
 }
 
+function buildReminderSoundList() {
+  const list = $('reminder-sound-list')
+  list.innerHTML = ''
+  REMINDER_SOUNDS.forEach((s) => {
+    const item = document.createElement('div')
+    item.className = 'sound-item' + (s.id === selectedReminderSound ? ' selected' : '')
+    item.innerHTML = `
+      <button class="sound-play" title="Önizle">▶</button>
+      <div class="sound-info">
+        <div class="sound-name">${s.name}</div>
+        <div class="sound-desc">${s.desc}</div>
+      </div>
+      <span class="sound-check">✓</span>
+    `
+    item.querySelector('.sound-play').addEventListener('click', (e) => {
+      e.stopPropagation()
+      playSound(s.id)
+    })
+    item.addEventListener('click', () => {
+      selectedReminderSound = s.id
+      buildReminderSoundList()
+    })
+    list.appendChild(item)
+  })
+}
+
 function saveSettings() {
   settings.sound = selectedSound
+  settings.reminderSound = selectedReminderSound
   window.ajandaAPI.saveData({ events, settings }).then(() => {
     closeSettings()
     showToast('Bildirim sesi kaydedildi 🔔')
