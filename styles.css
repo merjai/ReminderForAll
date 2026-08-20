@@ -810,3 +810,51 @@ body {
   font-size: 13px;
   min-height: 18px;
 }
+
+/* ---------- Reminder Window ---------- */
+.reminder-body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+.reminder-card {
+  width: 100vw;
+  height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+.reminder-icon {
+  font-size: 42px;
+  animation: reminder-bounce 1s infinite alternate;
+}
+
+@keyframes reminder-bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+
+.reminder-title {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  word-break: break-word;
+}
+
+.reminder-sub {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  text-align: center;
+}

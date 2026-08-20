@@ -6,6 +6,7 @@ const { autoUpdater } = require('electron-updater')
 
 let mainWindow
 let quickAddWindow = null
+let reminderWindow = null
 let tray = null
 
 function openQuickAdd() {
@@ -30,6 +31,34 @@ function openQuickAdd() {
   quickAddWindow.once('ready-to-show', () => quickAddWindow.show())
   quickAddWindow.on('closed', () => {
     quickAddWindow = null
+  })
+}
+
+function showReminderWindow(payload) {
+  if (reminderWindow) {
+    reminderWindow.focus()
+    return
+  }
+  reminderWindow = new BrowserWindow({
+    width: 360,
+    height: 200,
+    frame: false,
+    alwaysOnTop: true,
+    resizable: false,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  })
+  reminderWindow.loadFile('reminder.html')
+  reminderWindow.once('ready-to-show', () => {
+    reminderWindow.show()
+    reminderWindow.webContents.send('reminder-notify', payload)
+  })
+  reminderWindow.on('closed', () => {
+    reminderWindow = null
   })
 }
 
@@ -145,6 +174,9 @@ app.on('before-quit', () => {
 })
 
 ipcMain.handle('load-data', () => readData(getDataFile()))
+ipcMain.on('reminder-dismiss', () => {
+  if (reminderWindow) reminderWindow.close()
+})
 ipcMain.handle('save-data', (_event, data) => {
   writeData(getDataFile(), validateData(data))
   return true
