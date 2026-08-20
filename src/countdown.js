@@ -10,20 +10,22 @@
     const now = new Date()
     const diff = target - now
 
-    if (diff < 0) return { status: 'past', text: 'Geçti', days: 0, hours: 0 }
+    if (diff < 0) return { status: 'past', text: 'Geçti', days: 0, hours: 0, minutes: 0, seconds: 0 }
 
-    const totalMinutes = Math.floor(diff / 60000)
-    const days = Math.floor(totalMinutes / 1440)
-    const hours = Math.floor((totalMinutes % 1440) / 60)
-    const minutes = totalMinutes % 60
+    const totalSeconds = Math.floor(diff / 1000)
+    const days = Math.floor(totalSeconds / 86400)
+    const hours = Math.floor((totalSeconds % 86400) / 3600)
+    const minutes = Math.floor((totalSeconds % 3600) / 60)
+    const seconds = totalSeconds % 60
 
     let text = ''
     if (days > 0) text = `${days} gün ${hours} saat kaldı`
     else if (hours > 0) text = `${hours} saat ${minutes} dakika kaldı`
-    else text = `${minutes} dakika kaldı`
+    else if (minutes > 0) text = `${minutes} dakika ${seconds} saniye kaldı`
+    else text = `${seconds} saniye kaldı`
 
     const status = days <= 3 ? 'soon' : 'future'
-    return { status, text, days, hours }
+    return { status, text, days, hours, minutes, seconds }
   }
 
   function formatDate(iso) {
