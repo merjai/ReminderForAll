@@ -1,6 +1,6 @@
 {
   "name": "reminderforall",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "ReminderForAll - Renkli ve şık bir masaüstü ajanda uygulaması",
   "main": "main.js",
   "scripts": {
@@ -20,6 +20,8 @@
       "quick-add-renderer.js",
       "index.html",
       "styles.css",
+      "reminder.html",
+      "reminder-renderer.js",
       "src/",
       "sounds/",
       "build/",

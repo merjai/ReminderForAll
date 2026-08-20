@@ -23,6 +23,10 @@ Renkli ve şık bir masaüstü ajanda/hatırlatıcı uygulaması. Tarih ve saat 
 - ⚡ Hızlı etkinlik ekleme penceresi (tepsi menüsünden)
 - 📦 Kurulabilir NSIS kurulumcu (`npm run dist`)
 - 🔄 Otomatik güncelleme (GitHub Releases, `npm run publish`)
+- ⏱️ Canlı geri sayımda saniye göstergesi
+- 🔔 Etkinlik başına birden fazla hatırlatıcı (native bildirim + uygulama içi pencere + ses)
+- 🔊 3 hatırlatıcı sesi (klasik tik, dijital bip, zil) — ayarlardan seçilir
+- ⏳ Hatırlatıcı penceresi 15 sn sonra otomatik kapanır
 
 ## Kurulum ve Çalıştırma
 
@@ -52,4 +56,4 @@ node sounds/generate-sounds.js
 
 ## Sürüm
 
-v1.1.0
+v1.2.0
