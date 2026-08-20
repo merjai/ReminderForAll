@@ -178,6 +178,28 @@ function triangleHit(freq, dur, vol = 0.3) {
   return s
 }
 
+function click(freq, dur, vol = 0.7) {
+  const n = Math.floor(SAMPLE_RATE * dur)
+  const s = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE
+    const env = Math.min(1, t / 0.001) * Math.exp(-35 * t)
+    s[i] = Math.sin(2 * Math.PI * freq * t) * env * vol
+  }
+  return s
+}
+
+function beep(freq, dur, vol = 0.4) {
+  const n = Math.floor(SAMPLE_RATE * dur)
+  const s = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE
+    const env = Math.min(1, t / 0.005) * Math.min(1, (dur - t) / 0.02)
+    s[i] = (Math.sin(2 * Math.PI * freq * t) > 0 ? 0.6 : -0.6) * env * vol
+  }
+  return s
+}
+
 function vibraphone(freq, dur, vol = 0.45) {
   const n = Math.floor(SAMPLE_RATE * dur)
   const s = new Float32Array(n)
@@ -285,6 +307,33 @@ function composeSparkle() {
   return addEcho(mix(dur, parts), 0.16, 0.3, 2)
 }
 
+// KLASİK TİK (tik-tak): iki kısa tık
+function composeTik() {
+  const dur = 0.8
+  const parts = []
+  parts.push({ at: 0, samples: click(1200, 0.12, 0.7) })
+  parts.push({ at: 0.35, samples: click(900, 0.12, 0.6) })
+  return addEcho(mix(dur, parts), 0.1, 0.15, 2)
+}
+
+// DİJİTAL BİP: iki kısa bip
+function composeBip() {
+  const dur = 0.9
+  const parts = []
+  parts.push({ at: 0, samples: beep(880, 0.2, 0.5) })
+  parts.push({ at: 0.35, samples: beep(1100, 0.2, 0.5) })
+  return addEcho(mix(dur, parts), 0.12, 0.2, 2)
+}
+
+// ZİL / ÇINGIRAK: çan vuruşu + çıngırak
+function composeZil() {
+  const dur = 1.0
+  const parts = []
+  parts.push({ at: 0, samples: churchBell(midi(79), 0.9, 0.6) })
+  parts.push({ at: 0.25, samples: triangleHit(midi(88), 0.7, 0.25) })
+  return addEcho(mix(dur, parts), 0.15, 0.25, 3)
+}
+
 if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true })
 
 const compositions = {
@@ -293,7 +342,10 @@ const compositions = {
   'happy.wav': composeHappy,
   'pop.wav': composePop,
   'alarm.wav': composeAlarm,
-  'sparkle.wav': composeSparkle
+  'sparkle.wav': composeSparkle,
+  'tik.wav': composeTik,
+  'bip.wav': composeBip,
+  'zil.wav': composeZil
 }
 
 for (const [file, fn] of Object.entries(compositions)) {
