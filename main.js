@@ -1,6 +1,7 @@
-const { app, BrowserWindow, ipcMain, Tray, Menu, dialog } = require('electron')
+const { app, BrowserWindow, ipcMain, Tray, Menu, dialog, Notification } = require('electron')
 const path = require('path')
 const { readData, writeData, validateData, migrate } = require('./src/storage')
+const { getDueReminders, formatReminderCountdown } = require('./src/reminders')
 const { COLORS } = require('./src/constants')
 const { autoUpdater } = require('electron-updater')
 
@@ -62,6 +63,37 @@ function showReminderWindow(payload) {
   })
 }
 
+function triggerReminder(event, reminder, sound) {
+  const countdown = formatReminderCountdown(reminder.minutesBefore)
+  new Notification({
+    title: 'ReminderForAll',
+    body: `${event.title} — ${countdown}`
+  }).show()
+  showReminderWindow({ title: event.title, countdown, sound })
+}
+
+function scanReminders() {
+  const data = readData(getDataFile())
+  const sound = data.settings.reminderSound || 'tik'
+  const due = getDueReminders(data.events)
+  if (due.length === 0) return
+  for (const { event, reminder } of due) {
+    reminder.fired = true
+    triggerReminder(event, reminder, sound)
+  }
+  writeData(getDataFile(), validateData(data))
+}
+
+function skipLateReminders() {
+  const data = readData(getDataFile())
+  const late = getDueReminders(data.events)
+  if (late.length === 0) return
+  for (const { reminder } of late) {
+    reminder.fired = true
+  }
+  writeData(getDataFile(), validateData(data))
+}
+
 const gotTheLock = app.requestSingleInstanceLock()
 if (!gotTheLock) {
   app.quit()
@@ -74,6 +106,8 @@ if (!gotTheLock) {
     migrateOldData()
     createWindow()
     createTray()
+    skipLateReminders()
+    setInterval(scanReminders, 5000)
     setupAutoUpdater()
     if (app.isPackaged) {
       autoUpdater.checkForUpdates().catch(() => {})
